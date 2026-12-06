@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amar Bazar - Admin Panel</title>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b0b0e;
+      --surface: #121217;
+      --card: #15151b;
+      --card-2: #1c1c24;
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --border: #272730;
+      --accent: #facc15;
+      --accent-text: #111111;
+      --badge-active-bg: rgba(34, 197, 94, 0.18);
+      --badge-active-text: #86efac;
+      --badge-pending-bg: rgba(234, 179, 8, 0.20);
+      --badge-pending-text: #fde047;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-2: #f0f2f5;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #facc15;
+      --accent-text: #111111;
+      --badge-active-bg: rgba(22, 163, 74, 0.14);
+      --badge-active-text: #15803d;
+      --badge-pending-bg: rgba(202, 138, 4, 0.16);
+      --badge-pending-text: #a16207;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 48px; transition: background 0.2s, color 0.2s; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand { font-size: 19px; font-weight: 800; color: var(--accent); text-decoration: none; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .container { max-width: 1160px; margin: 18px auto; padding: 0 16px; }
+
+    button, input, select { font-size: 14px; }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-success { background: rgba(34, 197, 94, 0.18); color: #22c55e; border-color: rgba(34, 197, 94, 0.4); }
+    .btn-warn { background: rgba(234, 179, 8, 0.18); color: #eab308; border-color: rgba(234, 179, 8, 0.4); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 650px) { .stats-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-label { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 800; }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 180px 240px 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 780px) { .toolbar { grid-template-columns: 1fr; } }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .ads-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .ads-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .ads-grid { grid-template-columns: 1fr; } }
+
+    .ad-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ad-img { width: 100%; height: 170px; object-fit: cover; background: var(--card-2); }
+    .ad-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .ad-price { color: #eab308; font-weight: 700; font-size: 15px; }
+    .ad-meta { color: var(--muted); font-size: 12px; }
+    .ad-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-pending { background: var(--badge-pending-bg); color: var(--badge-pending-text); }
+    .badge-active { background: var(--badge-active-bg); color: var(--badge-active-text); }
+
+    .gate-box {
+      max-width: 440px;
+      margin: 48px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="topbar">
+      <a href="admin.html" class="brand">🛡️ Amar Bazar Admin</a>
+      <div class="header-actions">
+        <button class="btn btn-sm" id="themeToggleBtn" onclick="toggleTheme()">☀️ Light Mode</button>
+        <a href="Amar Bazar.html" class="btn btn-sm">🏠 মূল সাইট</a>
+        <button class="btn btn-danger btn-sm" id="logoutBtn" style="display:none;" onclick="adminLogout()">লগআউট</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Admin Login / Access Gate -->
+    <div class="gate-box" id="adminGate">
+      <h2 style="margin-bottom:8px;">এডমিন প্যানেল লগইন</h2>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">
+        শুধুমাত্র অনুমোদিত এডমিন অ্যাকাউন্ট দিয়ে বিজ্ঞাপন পরিচালনা করা যাবে।
+      </p>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="adminGoogleLogin()">
+        G Continue with Google (Admin)
+      </button>
+      <div id="gateStatus" style="margin-top:12px;font-size:13px;color:#ef4444;"></div>
+    </div>
+
+    <!-- Main Admin Dashboard -->
+    <div id="adminDashboard" style="display:none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">মোট বিজ্ঞাপন</div>
+          <div class="stat-val" id="totalAdsStat">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending বিজ্ঞাপন</div>
+          <div class="stat-val" style="color:#eab308;" id="pendingAdsStat">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active বিজ্ঞাপন</div>
+          <div class="stat-val" style="color:#22c55e;" id="activeAdsStat">0</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <select id="statusFilter" class="input" onchange="renderAdminAds()">
+          <option value="all">সব স্ট্যাটাস</option>
+          <option value="pending">শুধু Pending</option>
+          <option value="active">শুধু Active</option>
+        </select>
+
+        <select id="categoryFilter" class="input" onchange="renderAdminAds()">
+          <option value="">সব ক্যাটাগরি (১৬টি)</option>
+        </select>
+
+        <input type="text" id="adminSearch" class="input" oninput="renderAdminAds()" placeholder="শিরোনাম, এলাকা বা বিক্রেতা দিয়ে খুঁজুন..." />
+      </div>
+
+      <div class="ads-grid" id="adminAdsGrid"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA_hUdpTph6Qb7g5Xr4RY1a7jz-7HOgfzM",
+      authDomain: "amar-bazar-43f0b.firebaseapp.com",
+      projectId: "amar-bazar-43f0b",
+      storageBucket: "amar-bazar-43f0b.firebasestorage.app",
+      messagingSenderId: "561802907116",
+      appId: "1:561802907116:web:dd70ad5e2028a4e639c4c9",
+      measurementId: "G-RB86V87P9B"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const ADMIN_UID = "TnRFLrTziPUXsu6FIgto5sW9GPB3";
+
+    const CATEGORIES = [
+      "Trending",
+      "Vehicles",
+      "Property",
+      "Phones & Tablets",
+      "Electronics",
+      "Home, Furniture & Appliances",
+      "Fashion",
+      "Beauty & Personal Care",
+      "Services",
+      "Repair & Construction",
+      "Commercial Equipment & Tools",
+      "Leisure & Activities",
+      "Babies & Kids",
+      "Food, Agriculture & Farming",
+      "Animals & Pets",
+      "Jobs"
+    ];
+
+    let adminAds = [];
+    let unsubscribeAds = null;
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("amarBazarTheme", theme);
+      document.getElementById("themeToggleBtn").textContent = theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    applyTheme(localStorage.getItem("amarBazarTheme") || "dark");
+
+    function initCategoryFilter() {
+      const select = document.getElementById("categoryFilter");
+      select.innerHTML = `<option value="">সব ক্যাটাগরি (১৬টি)</option>` +
+        CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(window.__admToast);
+      window.__admToast = setTimeout(() => { box.style.display = "none"; }, 3200);
+    }
+
+    async function adminGoogleLogin() {
+      const statusEl = document.getElementById("gateStatus");
+      statusEl.textContent = "";
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        statusEl.textContent = "লগইন সমস্যা: " + err.message;
+      }
+    }
+
+    async function adminLogout() {
+      if (unsubscribeAds) {
+        unsubscribeAds();
+        unsubscribeAds = null;
+      }
+      await auth.signOut();
+      showToast("লগআউট সম্পন্ন হয়েছে");
+    }
+
+    auth.onAuthStateChanged((user) => {
+      const gate = document.getElementById("adminGate");
+      const dash = document.getElementById("adminDashboard");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const statusEl = document.getElementById("gateStatus");
+
+      if (user && user.uid === ADMIN_UID) {
+        gate.style.display = "none";
+        dash.style.display = "block";
+        logoutBtn.style.display = "inline-flex";
+        startAdminListener();
+      } else {
+        if (unsubscribeAds) {
+          unsubscribeAds();
+          unsubscribeAds = null;
+        }
+        dash.style.display = "none";
+        logoutBtn.style.display = user ? "inline-flex" : "none";
+        gate.style.display = "block";
+        if (user && user.uid !== ADMIN_UID) {
+          statusEl.textContent = "এই অ্যাকাউন্টটি এডমিন নয় (UID মিলছে না)।";
+        } else {
+          statusEl.textContent = "";
+        }
+      }
+    });
+
+    function startAdminListener() {
+      if (unsubscribeAds) unsubscribeAds();
+      unsubscribeAds = db.collection("ads").orderBy("createdAt", "desc").onSnapshot((snap) => {
+        adminAds = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateStats();
+        renderAdminAds();
+      }, (err) => {
+        showToast("বিজ্ঞাপন লোড করতে সমস্যা: " + err.message);
+      });
+    }
+
+    function updateStats() {
+      const total = adminAds.length;
+      const pending = adminAds.filter(a => a.status === "pending").length;
+      const active = adminAds.filter(a => a.status === "active").length;
+
+      document.getElementById("totalAdsStat").textContent = total;
+      document.getElementById("pendingAdsStat").textContent = pending;
+      document.getElementById("activeAdsStat").textContent = active;
+    }
+
+    async function setAdStatus(adId, newStatus) {
+      try {
+        await db.collection("ads").doc(adId).update({
+          status: newStatus,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        showToast(newStatus === "active" ? "✅ বিজ্ঞাপন Active করা হয়েছে" : "⏸️ বিজ্ঞাপন Pending করা হয়েছে");
+      } catch (err) {
+        showToast("স্ট্যাটাস আপডেট ব্যর্থ: " + err.message);
+      }
+    }
+
+    async function deleteAd(adId) {
+      if (!confirm("আপনি কি এই বিজ্ঞাপনটি স্থায়ীভাবে ডিলিট করতে চান?")) return;
+      try {
+        await db.collection("ads").doc(adId).delete();
+        showToast("🗑️ বিজ্ঞাপন ডিলিট করা হয়েছে");
+      } catch (err) {
+        showToast("ডিলিট করা যায়নি: " + err.message);
+      }
+    }
+
+    function renderAdminAds() {
+      const statusVal = document.getElementById("statusFilter").value;
+      const catVal = document.getElementById("categoryFilter").value;
+      const qVal = document.getElementById("adminSearch").value.trim().toLowerCase();
+
+      const filtered = adminAds.filter(ad => {
+        if (statusVal !== "all" && ad.status !== statusVal) return false;
+        if (catVal && ad.category !== catVal) return false;
+        if (qVal) {
+          const hay = `${ad.title || ""} ${ad.area || ""} ${ad.sellerName || ""} ${ad.category || ""}`.toLowerCase();
+          if (!hay.includes(qVal)) return false;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById("adminAdsGrid");
+      if (!filtered.length) {
+        grid.innerHTML = "<p style='color:var(--muted);'>কোনো বিজ্ঞাপন পাওয়া যায়নি।</p>";
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ad => {
+        const isActive = ad.status === "active";
+        return `
+          <div class="ad-card">
+            <img class="ad-img" src="${ad.imageUrl || 'https://via.placeholder.com/400x200?text=Amar+Bazar'}" alt="${ad.title || 'Ad'}">
+            <div class="ad-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="ad-price">৳ ${Number(ad.price || 0).toLocaleString()}</span>
+                <span class="badge ${isActive ? 'badge-active' : 'badge-pending'}">${isActive ? 'Active' : 'Pending'}</span>
+              </div>
+              <div style="font-weight:700;font-size:15px;">${ad.title || "শিরোনামহীন"}</div>
+              <div class="ad-meta">📍 ${ad.area || "-"} • ${ad.category || "-"}</div>
+              <div class="ad-meta">বিক্রেতা: ${ad.sellerName || "সদস্য"} (${(ad.userId || "").slice(0, 8)}...)</div>
+              <div class="ad-actions">
+                ${!isActive
+                  ? `<button class="btn btn-success btn-sm" onclick="setAdStatus('${ad.id}', 'active')">✓ Approve (Active)</button>`
+                  : `<button class="btn btn-warn btn-sm" onclick="setAdStatus('${ad.id}', 'pending')">Pending করুন</button>`
+                }
+                <button class="btn btn-danger btn-sm" onclick="deleteAd('${ad.id}')">ডিলিট</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    initCategoryFilter();
+  </script>
+</body>
+</html>
