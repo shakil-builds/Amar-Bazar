@@ -62,10 +62,7 @@
       border-bottom: 1px solid rgba(0, 0, 0, 0.08);
     }
 
-    .hero-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
 
     .hero-top {
       display: flex;
@@ -122,7 +119,7 @@
       outline: none;
     }
 
-    /* Prominent Top Safety Notice */
+    /* Top Safety Notice */
     .top-notice-bar {
       background: var(--notice-bg);
       color: var(--notice-text);
@@ -351,6 +348,255 @@
 
     .toast {
       position: fixed;
+      bottom: 72px;
+      right: 16px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Yellow Header & Search -->
+  <div class="hero-banner">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <a href="#" class="brand" onclick="resetFilters(); return false;">🛒 Amar Bazar</a>
+        <div class="hero-controls">
+          <button class="pill-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️ Light Mode</button>
+          <button class="pill-btn" id="profileNavBtn" onclick="openAccountModal()">👤 প্রোফাইল</button>
+          <button class="pill-btn" style="background:#111;color:#facc15;" onclick="openSellModal()">+ Sell</button>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <select id="areaFilter" class="search-select" onchange="renderAds()">
+          <option value="">সব এলাকা</option>
+          <option value="ঈশ্বরদী">ঈশ্বরদী</option>
+          <option value="পাবনা">পাবনা</option>
+          <option value="ঢাকা">ঢাকা</option>
+          <option value="রাজশাহী">রাজশাহী</option>
+        </select>
+        <input type="text" id="searchInput" class="search-input" oninput="renderAds()" placeholder="I am looking for..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Safety Notice -->
+  <div class="top-notice-bar">
+    <strong>⚠️ সতর্কতা:</strong> Amar Bazar শুধু ক্রেতা-বিক্রেতার যোগাযোগের মাধ্যম। কোনো লেনদেন বা পণ্যের দায়ভার <strong>এডমিন বহন করে না</strong>—নিজ দায়িত্বে পণ্য যাচাই করে লেনদেন করুন।
+  </div>
+
+  <div class="container">
+    <!-- Quick Chips -->
+    <div class="quick-chips">
+      <button class="quick-chip" onclick="selectCategory('Trending')">🔥 Trending</button>
+      <button class="quick-chip" onclick="selectCategory('Jobs')">💼 Apply for job</button>
+      <button class="quick-chip" onclick="selectCategory('Services')">🔧 Quick Services</button>
+      <button class="quick-chip" onclick="selectCategory('')">✨ সব ক্যাটাগরি</button>
+    </div>
+
+    <!-- Category Grid -->
+    <div class="section-title">
+      <span>ক্যাটাগরি</span>
+      <button class="btn btn-sm" onclick="selectCategory('')">সব দেখুন</button>
+    </div>
+    <div class="cat-grid" id="categoryGrid"></div>
+
+    <!-- Active Ads -->
+    <div class="section-title">
+      <span id="activeSectionHeading">সাম্প্রতিক বিজ্ঞাপন</span>
+      <span class="badge badge-active" id="activeAdsCount">0টি</span>
+    </div>
+    <div class="ads-grid" id="activeAdsGrid">
+      <p style="color:var(--muted);">লোড হচ্ছে...</p>
+    </div>
+
+    <!-- My Ads -->
+    <div class="section-title" id="myAdsSection">
+      <span>🗂️ আমার বিজ্ঞাপন</span>
+    </div>
+    <div class="ads-grid" id="myAdsGrid">
+      <p style="color:var(--muted);">নিজের বিজ্ঞাপন দেখতে লগইন করুন।</p>
+    </div>
+  </div>
+
+  <!-- Footer Disclaimer -->
+  <footer class="site-footer">
+    <p style="margin-bottom:6px;">
+      <strong>🛡️ দায়মুক্তি ও লেনদেন নীতিমালা:</strong> Amar Bazar শুধুমাত্র বিজ্ঞাপন প্রকাশ ও যোগাযোগের একটি উন্মুক্ত মাধ্যম। ক্রেতা ও বিক্রেতার মধ্যকার কোনো আর্থিক লেনদেন, অগ্রিম পেমেন্ট, পণ্যের মান বা প্রতারণার জন্য Amar Bazar কর্তৃপক্ষ বা এডমিন কোনোভাবেই দায়ী থাকবে না। সরাসরি পণ্য দেখে ও যাচাই করে নিরাপদ স্থানে লেনদেন করুন।
+    </p>
+    <p>© Amar Bazar — সর্বস্বত্ব সংরক্ষিত।</p>
+  </footer>
+
+  <!-- Bottom Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" id="navHome" onclick="goHome()">
+      <span class="ico">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-tab" onclick="openSellModal()">
+      <span class="ico">➕</span>
+      <span>Sell</span>
+    </button>
+    <button class="nav-tab" onclick="goMyAds()">
+      <span class="ico">🗂️</span>
+      <span>My Ads</span>
+    </button>
+    <button class="nav-tab" onclick="openAccountModal()">
+      <span class="ico">👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Account / Login / Profile Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>প্রোফাইল ও অ্যাকাউন্ট</h3>
+        <button class="btn btn-sm" onclick="closeModal('accountModal')">✕</button>
+      </div>
+      <div id="accountModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop" id="editProfileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>প্রোফাইল এডিট করুন</h3>
+        <button class="btn btn-sm" onclick="closeModal('editProfileModal')">✕</button>
+      </div>
+      <form onsubmit="saveUserProfile(event)">
+        <div class="form-group">
+          <label>আপনার নাম *</label>
+          <input type="text" id="editDisplayName" class="input" required placeholder="যেমন: রাফি আহমেদ" />
+        </div>
+        <div class="form-group">
+          <label>এলাকা / শহর</label>
+          <input type="text" id="editUserLocation" class="input" placeholder="যেমন: ঈশ্বরদী, পাবনা" />
+        </div>
+        <div class="form-group">
+          <label>মোবাইল নম্বর</label>
+          <input type="tel" id="editUserPhone" class="input" placeholder="017XXXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>বায়ো / পরিচিতি</label>
+          <textarea id="editUserBio" class="input" rows="2" placeholder="নিজের সম্পর্কে সংক্ষেপে লিখুন"></textarea>
+        </div>
+        <div class="form-group">
+          <label>প্রোফাইল ছবি (অটো-কমপ্রেস ও ImgBB)</label>
+          <input type="file" id="editPhotoFile" accept="image/*" />
+          <input type="hidden" id="currentPhotoURL" />
+        </div>
+        <button type="submit" id="saveProfileBtn" class="btn btn-primary" style="width:100%;">সংরক্ষণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Public Profile Modal -->
+  <div class="modal-backdrop" id="publicProfileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>পাবলিক প্রোফাইল</h3>
+        <button class="btn btn-sm" onclick="closeModal('publicProfileModal')">✕</button>
+      </div>
+      <div id="publicProfileBody"></div>
+    </div>
+  </div>
+
+  <!-- Post Ad Modal -->
+  <div class="modal-backdrop" id="sellModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>নতুন বিজ্ঞাপন দিন</h3>
+        <button class="btn btn-sm" onclick="closeModal('sellModal')">✕</button>
+      </div>
+      <form onsubmit="submitAd(event)">
+        <div class="form-group">
+          <label>শিরোনাম *</label>
+          <input type="text" id="adTitle" class="input" required placeholder="যেমন: Samsung Galaxy A55" />
+        </div>
+        <div class="form-group">
+          <label>দাম (টাকা) *</label>
+          <input type="number" id="adPrice" class="input" required placeholder="যেমন: 28000" />
+        </div>
+        <div class="form-group">
+          <label>ক্যাটাগরি *</label>
+          <select id="adCategory" class="input" required></select>
+        </div>
+        <div class="form-group">
+          <label>এলাকা *</label>
+          <select id="adArea" class="input" required>
+            <option value="ঈশ্বরদী">ঈশ্বরদী</option>
+            <option value="পাবনা">পাবনা</option>
+            <option value="ঢাকা">ঢাকা</option>
+            <option value="রাজশাহী">রাজশাহী</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>বিবরণ</label>
+          <textarea id="adDesc" class="input" rows="3" placeholder="পণ্যের অবস্থা ও বিস্তারিত লিখুন"></textarea>
+        </div>
+        <div class="form-group">
+          <label>ছবি (অটো-কমপ্রেস ও ImgBB)</label>
+          <input type="file" id="adImageFile" accept="image/*" />
+        </div>
+        <div class="safety-box">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:inherit;margin:0;font-size:12.5px;">
+            <input type="checkbox" id="agreeTermsCheck" required style="margin-top:3px;" />
+            <span>আমি জানি যে Amar Bazar শুধু যোগাযোগের মাধ্যম; যেকোনো লেনদেন বা পণ্যের দায়ভার এডমিন বহন করে না।</span>
+          </label>
+        </div>
+        <button type="submit" id="submitAdBtn" class="btn btn-primary" style="width:100%;">বিজ্ঞাপন জমা দিন</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "Trending", label: "Trending", icon: "🔥" },
+      { id: "Vehicles", label: "Vehicles", icon: "🚗" },
+      { id: "Property", label: "Property", icon: "🏠" },
+      { id: "Phones & Tablets", label: "Phones & Tablets", icon: "📱" },
+      { id: "Electronics", label: "Electronics", icon: "💻" },
+      { id: "Home, Furniture & Appliances", label: "Home, Furniture & Appliances", icon: "🛋️" },
+      { id: "Fashion", label: "Fashion", icon: "👗" },
+      { id: "Beauty & Personal Care", label: "Beauty & Personal Care", icon: "🧴" },
+      { id: "Services", label: "Services", icon: "🔧" },
+      { id: "Repair & Construction", label: "Repair & Construction", icon: "🚧" },
+      { id: "Commercial Equipment & Tools", label: "Commercial Equipment & Tools", icon: "⚙️" },
+      { id: "Leisure & Activities", label: "Leisure & Activities", icon: "🏃" },
+      { id: "Babies & Kids", label: "Babies & Kids", icon: "🧸" },
+      { id: "Food, Agriculture & Farming", label: "Food, Agriculture & Farming", icon: "🌾" },
+      { id: "Animals & Pets", label: "Animals & Pets", icon: "🐾" },
+      { id: "Jobs", label: "Jobs", icon: "💼" }
+    ];
+
+    let selectedCategory = "";
+    let allAds = [];
+    let currentUser = null;
+    let auth = null;
+    let db = null;
+    const IMGBB_API_KEY = "Af201ad33ca525905ee8984b15e04c53";
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("amarBazarTheme", theme);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function toggleTheme() {
+      const currenxed;
       bottom: 72px;
       right: 16px;
       background: var(--card-2);
