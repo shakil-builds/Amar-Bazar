@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amar Bazar - আমার বাজার</title>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root[data-theme="dark"] {
+      --bg: #0b0b0e;
+      --surface: #121217;
+      --card: #15151b;
+      --card-2: #1c1c24;
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --border: #272730;
+      --accent: #facc15;
+      --accent-text: #111111;
+      --icon-bg: #1f1f29;
+      --badge-active-bg: rgba(34, 197, 94, 0.18);
+      --badge-active-text: #86efac;
+      --badge-pending-bg: rgba(234, 179, 8, 0.20);
+      --badge-pending-text: #fde047;
+      --notice-bg: rgba(245, 158, 11, 0.14);
+      --notice-border: rgba(245, 158, 11, 0.42);
+      --notice-text: #fde68a;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --card: #ffffff;
+      --card-2: #f0f2f5;
+      --text: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --accent: #facc15;
+      --accent-text: #111111;
+      --icon-bg: #f4f4f6;
+      --badge-active-bg: rgba(22, 163, 74, 0.14);
+      --badge-active-text: #15803d;
+      --badge-pending-bg: rgba(202, 138, 4, 0.16);
+      --badge-pending-text: #a16207;
+      --notice-bg: #fffbeb;
+      --notice-border: #f59e0b;
+      --notice-text: #78350f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 64px; transition: background 0.2s, color 0.2s; }
+
+    /* Top Yellow Banner */
+    .hero-banner {
+      background: #facc15;
+      color: #18181b;
+      padding: 12px 16px 18px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111111;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: rgba(24, 24, 27, 0.12);
+      color: #111111;
+      border: 1px solid rgba(24, 24, 27, 0.2);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn:hover { background: rgba(24, 24, 27, 0.2); }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 560px) { .search-row { grid-template-columns: 120px 1fr; } }
+
+    .search-select, .search-input {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Top Safety Notice */
+    .top-notice-bar {
+      background: var(--notice-bg);
+      color: var(--notice-text);
+      border-bottom: 1px solid var(--notice-border);
+      padding: 9px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .safety-box {
+      background: var(--notice-bg);
+      border: 1px solid var(--notice-border);
+      border-left: 4px solid #f59e0b;
+      color: var(--notice-text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 10px 0;
+    }
+
+    .container { max-width: 1120px; margin: 16px auto; padding: 0 14px; }
+
+    /* Quick Chips */
+    .quick-chips {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .quick-chips::-webkit-scrollbar { display: none; }
+
+    .quick-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .quick-chip:hover, .quick-chip.active { border-color: var(--accent); background: var(--card-2); }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 18px 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 4-column Category Grid */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 10px;
+    }
+    @media (max-width: 680px) { .cat-grid { grid-template-columns: repeat(4, 1fr); gap: 12px 6px; } }
+    @media (max-width: 420px) { .cat-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 12px;
+      transition: transform 0.14s, background 0.14s;
+    }
+    .cat-item:hover { background: var(--card-2); }
+    .cat-item.active .cat-icon-box {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.35);
+    }
+
+    .cat-icon-box {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: var(--icon-bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 7px;
+    }
+    @media (max-width: 520px) {
+      .cat-icon-box { width: 56px; height: 56px; font-size: 24px; border-radius: 14px; }
+    }
+
+    .cat-label {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    button, input, select, textarea { font-size: 14px; }
+    .btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); color: #ef4444; border-color: rgba(239, 68, 68, 0.4); }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+    }
+
+    .ads-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 860px) { .ads-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .ads-grid { grid-template-columns: 1fr; } }
+
+    .ad-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ad-img { width: 100%; height: 175px; object-fit: cover; background: var(--card-2); }
+    .ad-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .ad-price { color: #eab308; font-weight: 700; font-size: 15px; }
+    .ad-meta { color: var(--muted); font-size: 12px; }
+    .seller-link { color: #3b82f6; cursor: pointer; text-decoration: underline; font-weight: 600; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-pending { background: var(--badge-pending-bg); color: var(--badge-pending-text); }
+    .badge-active { background: var(--badge-active-bg); color: var(--badge-active-text); }
+
+    /* Footer Disclaimer */
+    .site-footer {
+      max-width: 1120px;
+      margin: 28px auto 14px;
+      padding: 16px 14px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 7px 6px;
+      z-index: 60;
+    }
+    .nav-tab {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab.active, .nav-tab:hover { color: #16a34a; }
+    :root[data-theme="dark"] .nav-tab.active,
+    :root[data-theme="dark"] .nav-tab:hover { color: #4ade80; }
+    .nav-tab span.ico { font-size: 17px; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      right: 16px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 200;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Yellow Header & Search -->
+  <div class="hero-banner">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <a href="#" class="brand" onclick="resetFilters(); return false;">🛒 Amar Bazar</a>
+        <div class="hero-controls">
+          <button class="pill-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️ Light Mode</button>
+          <button class="pill-btn" id="profileNavBtn" onclick="openAccountModal()">👤 প্রোফাইল</button>
+          <button class="pill-btn" style="background:#111;color:#facc15;" onclick="openSellModal()">+ Sell</button>
+        </div>
+      </div>
+
+      <div class="search-row">
+        <select id="areaFilter" class="search-select" onchange="renderAds()">
+          <option value="">সব এলাকা</option>
+          <option value="ঈশ্বরদী">ঈশ্বরদী</option>
+          <option value="পাবনা">পাবনা</option>
+          <option value="ঢাকা">ঢাকা</option>
+          <option value="রাজশাহী">রাজশাহী</option>
+        </select>
+        <input type="text" id="searchInput" class="search-input" oninput="renderAds()" placeholder="I am looking for..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Safety Notice -->
+  <div class="top-notice-bar">
+    <strong>⚠️ সতর্কতা:</strong> Amar Bazar শুধু ক্রেতা-বিক্রেতার যোগাযোগের মাধ্যম। কোনো লেনদেন বা পণ্যের দায়ভার <strong>এডমিন বহন করে না</strong>—নিজ দায়িত্বে পণ্য যাচাই করে লেনদেন করুন।
+  </div>
+
+  <div class="container">
+    <!-- Quick Chips -->
+    <div class="quick-chips">
+      <button class="quick-chip" onclick="selectCategory('Trending')">🔥 Trending</button>
+      <button class="quick-chip" onclick="selectCategory('Jobs')">💼 Apply for job</button>
+      <button class="quick-chip" onclick="selectCategory('Services')">🔧 Quick Services</button>
+      <button class="quick-chip" onclick="selectCategory('')">✨ সব ক্যাটাগরি</button>
+    </div>
+
+    <!-- Category Grid -->
+    <div class="section-title">
+      <span>ক্যাটাগরি</span>
+      <button class="btn btn-sm" onclick="selectCategory('')">সব দেখুন</button>
+    </div>
+    <div class="cat-grid" id="categoryGrid"></div>
+
+    <!-- Active Ads -->
+    <div class="section-title">
+      <span id="activeSectionHeading">সাম্প্রতিক বিজ্ঞাপন</span>
+      <span class="badge badge-active" id="activeAdsCount">0টি</span>
+    </div>
+    <div class="ads-grid" id="activeAdsGrid">
+      <p style="color:var(--muted);">লোড হচ্ছে...</p>
+    </div>
+
+    <!-- My Ads -->
+    <div class="section-title" id="myAdsSection">
+      <span>🗂️ আমার বিজ্ঞাপন</span>
+    </div>
+    <div class="ads-grid" id="myAdsGrid">
+      <p style="color:var(--muted);">নিজের বিজ্ঞাপন দেখতে লগইন করুন।</p>
+    </div>
+  </div>
+
+  <!-- Footer Disclaimer -->
+  <footer class="site-footer">
+    <p style="margin-bottom:6px;">
+      <strong>🛡️ দায়মুক্তি ও লেনদেন নীতিমালা:</strong> Amar Bazar শুধুমাত্র বিজ্ঞাপন প্রকাশ ও যোগাযোগের একটি উন্মুক্ত মাধ্যম। ক্রেতা ও বিক্রেতার মধ্যকার কোনো আর্থিক লেনদেন, অগ্রিম পেমেন্ট, পণ্যের মান বা প্রতারণার জন্য Amar Bazar কর্তৃপক্ষ বা এডমিন কোনোভাবেই দায়ী থাকবে না। সরাসরি পণ্য দেখে ও যাচাই করে নিরাপদ স্থানে লেনদেন করুন।
+    </p>
+    <p>© Amar Bazar — সর্বস্বত্ব সংরক্ষিত।</p>
+  </footer>
+
+  <!-- Bottom Bar -->
+  <nav class="bottom-nav">
+    <button class="nav-tab active" id="navHome" onclick="goHome()">
+      <span class="ico">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-tab" onclick="openSellModal()">
+      <span class="ico">➕</span>
+      <span>Sell</span>
+    </button>
+    <button class="nav-tab" onclick="goMyAds()">
+      <span class="ico">🗂️</span>
+      <span>My Ads</span>
+    </button>
+    <button class="nav-tab" onclick="openAccountModal()">
+      <span class="ico">👤</span>
+      <span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- Account / Login / Profile Modal -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>প্রোফাইল ও অ্যাকাউন্ট</h3>
+        <button class="btn btn-sm" onclick="closeModal('accountModal')">✕</button>
+      </div>
+      <div id="accountModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-backdrop" id="editProfileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>প্রোফাইল এডিট করুন</h3>
+        <button class="btn btn-sm" onclick="closeModal('editProfileModal')">✕</button>
+      </div>
+      <form onsubmit="saveUserProfile(event)">
+        <div class="form-group">
+          <label>আপনার নাম *</label>
+          <input type="text" id="editDisplayName" class="input" required placeholder="যেমন: রাফি আহমেদ" />
+        </div>
+        <div class="form-group">
+          <label>এলাকা / শহর</label>
+          <input type="text" id="editUserLocation" class="input" placeholder="যেমন: ঈশ্বরদী, পাবনা" />
+        </div>
+        <div class="form-group">
+          <label>মোবাইল নম্বর</label>
+          <input type="tel" id="editUserPhone" class="input" placeholder="017XXXXXXXX" />
+        </div>
+        <div class="form-group">
+          <label>বায়ো / পরিচিতি</label>
+          <textarea id="editUserBio" class="input" rows="2" placeholder="নিজের সম্পর্কে সংক্ষেপে লিখুন"></textarea>
+        </div>
+        <div class="form-group">
+          <label>প্রোফাইল ছবি (অটো-কমপ্রেস ও ImgBB)</label>
+          <input type="file" id="editPhotoFile" accept="image/*" />
+          <input type="hidden" id="currentPhotoURL" />
+        </div>
+        <button type="submit" id="saveProfileBtn" class="btn btn-primary" style="width:100%;">সংরক্ষণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Public Profile Modal -->
+  <div class="modal-backdrop" id="publicProfileModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>পাবলিক প্রোফাইল</h3>
+        <button class="btn btn-sm" onclick="closeModal('publicProfileModal')">✕</button>
+      </div>
+      <div id="publicProfileBody"></div>
+    </div>
+  </div>
+
+  <!-- Post Ad Modal -->
+  <div class="modal-backdrop" id="sellModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>নতুন বিজ্ঞাপন দিন</h3>
+        <button class="btn btn-sm" onclick="closeModal('sellModal')">✕</button>
+      </div>
+      <form onsubmit="submitAd(event)">
+        <div class="form-group">
+          <label>শিরোনাম *</label>
+          <input type="text" id="adTitle" class="input" required placeholder="যেমন: Samsung Galaxy A55" />
+        </div>
+        <div class="form-group">
+          <label>দাম (টাকা) *</label>
+          <input type="number" id="adPrice" class="input" required placeholder="যেমন: 28000" />
+        </div>
+        <div class="form-group">
+          <label>ক্যাটাগরি *</label>
+          <select id="adCategory" class="input" required></select>
+        </div>
+        <div class="form-group">
+          <label>এলাকা *</label>
+          <select id="adArea" class="input" required>
+            <option value="ঈশ্বরদী">ঈশ্বরদী</option>
+            <option value="পাবনা">পাবনা</option>
+            <option value="ঢাকা">ঢাকা</option>
+            <option value="রাজশাহী">রাজশাহী</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>বিবরণ</label>
+          <textarea id="adDesc" class="input" rows="3" placeholder="পণ্যের অবস্থা ও বিস্তারিত লিখুন"></textarea>
+        </div>
+        <div class="form-group">
+          <label>ছবি (অটো-কমপ্রেস ও ImgBB)</label>
+          <input type="file" id="adImageFile" accept="image/*" />
+        </div>
+        <div class="safety-box">
+          <label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;color:inherit;margin:0;font-size:12.5px;">
+            <input type="checkbox" id="agreeTermsCheck" required style="margin-top:3px;" />
+            <span>আমি জানি যে Amar Bazar শুধু যোগাযোগের মাধ্যম; যেকোনো লেনদেন বা পণ্যের দায়ভার এডমিন বহন করে না।</span>
+          </label>
+        </div>
+        <button type="submit" id="submitAdBtn" class="btn btn-primary" style="width:100%;">বিজ্ঞাপন জমা দিন</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    const CATEGORIES = [
+      { id: "Trending", label: "Trending", icon: "🔥" },
+      { id: "Vehicles", label: "Vehicles", icon: "🚗" },
+      { id: "Property", label: "Property", icon: "🏠" },
+      { id: "Phones & Tablets", label: "Phones & Tablets", icon: "📱" },
+      { id: "Electronics", label: "Electronics", icon: "💻" },
+      { id: "Home, Furniture & Appliances", label: "Home, Furniture & Appliances", icon: "🛋️" },
+      { id: "Fashion", label: "Fashion", icon: "👗" },
+      { id: "Beauty & Personal Care", label: "Beauty & Personal Care", icon: "🧴" },
+      { id: "Services", label: "Services", icon: "🔧" },
+      { id: "Repair & Construction", label: "Repair & Construction", icon: "🚧" },
+      { id: "Commercial Equipment & Tools", label: "Commercial Equipment & Tools", icon: "⚙️" },
+      { id: "Leisure & Activities", label: "Leisure & Activities", icon: "🏃" },
+      { id: "Babies & Kids", label: "Babies & Kids", icon: "🧸" },
+      { id: "Food, Agriculture & Farming", label: "Food, Agriculture & Farming", icon: "🌾" },
+      { id: "Animals & Pets", label: "Animals & Pets", icon: "🐾" },
+      { id: "Jobs", label: "Jobs", icon: "💼" }
+    ];
+
+    let selectedCategory = "";
+    let allAds = [];
+    let currentUser = null;
+    let auth = null;
+    let db = null;
+    const IMGBB_API_KEY = "Af201ad33ca525905ee8984b15e04c53";
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("amarBazarTheme", theme);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      if (!box) return;
+      box.textContent = msg;
+      box.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { box.style.display = "none"; }, 3500);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function initCategories() {
+      const grid = document.getElementById("categoryGrid");
+      const select = document.getElementById("adCategory");
+      if (grid) {
+        grid.innerHTML = CATEGORIES.map(c => `
+          <div class="cat-item ${selectedCategory === c.id ? "active" : ""}" onclick="selectCategory('${c.id.replace(/'/g, "\\'")}')">
+            <div class="cat-icon-box">${c.icon}</div>
+            <div class="cat-label">${c.label}</div>
+          </div>
+        `).join("");
+      }
+      if (select) {
+        select.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.label}</option>`).join("");
+      }
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.getElementById("activeSectionHeading").textContent = cat
+        ? `বিজ্ঞাপন: ${cat}`
+        : "সাম্প্রতিক বিজ্ঞাপন";
+      initCategories();
+      renderAds();
+    }
+
+    function resetFilters() {
+      selectedCategory = "";
+      document.getElementById("areaFilter").value = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("activeSectionHeading").textContent = "সাম্প্রতিক বিজ্ঞাপন";
+      initCategories();
+      renderAds();
+    }
+
+    function goHome() { window.scrollTo({ top: 0, behavior: "smooth" }); }
+    function goMyAds() { document.getElementById("myAdsSection").scrollIntoView({ behavior: "smooth" }); }
+
+    function initFirebaseServices() {
+      try {
+        if (typeof firebase === "undefined") {
+          document.getElementById("activeAdsGrid").innerHTML =
+            "<p style='color:#ef4444;'>Firebase SDK লোড হয়নি। ইন্টারনেট সংযোগ যাচাই করুন।</p>";
+          return false;
+        }
+        const firebaseConfig = {
+          apiKey: "AIzaSyA_hUdpTph6Qb7g5Xr4RY1a7jz-7HOgfzM",
+          authDomain: "amar-bazar-43f0b.firebaseapp.com",
+          projectId: "amar-bazar-43f0b",
+          storageBucket: "amar-bazar-43f0b.firebasestorage.app",
+          messagingSenderId: "561802907116",
+          appId: "1:561802907116:web:dd70ad5e2028a4e639c4c9",
+          measurementId: "G-RB86V87P9B"
+        };
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        auth = firebase.auth();
+        db = firebase.firestore();
+        return true;
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        document.getElementById("activeAdsGrid").innerHTML =
+          `<p style='color:#ef4444;'>Firebase ত্রুটি: ${err.message}</p>`;
+        return false;
+      }
+    }
+
+    async function compressAndUploadToImgBB(file, maxWidth = 900, quality = 0.75) {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = dataUrl;
+      });
+
+      const canvas = document.createElement("canvas");
+      let width = img.width;
+      let height = img.height;
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const compressedBase64 = canvas.toDataURL("image/jpeg", quality).split(",")[1];
+      const formData = new FormData();
+      formData.append("key", IMGBB_API_KEY);
+      formData.append("image", compressedBase64);
+
+      const res = await fetch("https://api.imgbb.com/1/upload", {
+        method: "POST",
+        body: formData
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error("ImgBB আপলোড ব্যর্থ হয়েছে");
+      return json.data.url;
+    }
+
+    function setupAuthListener() {
+      if (!auth) return;
+      auth.onAuthStateChanged(async (user) => {
+        currentUser = user;
+        const navBtn = document.getElementById("profileNavBtn");
+        if (user && !user.isAnonymous) {
+          let displayName = user.displayName || "";
+          try {
+            const snap = await db.collection("users").doc(user.uid).get();
+            if (snap.exists && snap.data().name) {
+              displayName = snap.data().name;
+            } else if (!snap.exists) {
+              await db.collection("users").doc(user.uid).set({
+                uid: user.uid,
+                name: user.displayName || user.email || "Amar Bazar সদস্য",
+                email: user.email || "",
+                photoURL: user.photoURL || "",
+                area: "",
+                phone: "",
+                bio: "",
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+              }, { merge: true });
+            }
+          } catch (err) {
+            console.log("User sync note:", err.message);
+          }
+          const shortName = (displayName || user.email || "প্রোফাইল").split(" ")[0];
+          navBtn.textContent = `👤 ${shortName}`;
+        } else {
+          navBtn.textContent = "👤 প্রোফাইল";
+        }
+        renderMyAds();
+      });
+    }
+
+    async function loginWithGoogle() {
+      if (!auth) return;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        await auth.signInWithPopup(provider);
+        showToast("✅ Google দিয়ে লগইন সফল হয়েছে");
+        closeModal("accountModal");
+      } catch (err) {
+        showToast("Google লগইন সমস্যা: " + err.message);
+      }
+    }
+
+    async function loginWithEmail(e) {
+      e.preventDefault();
+      if (!auth) return;
+      const email = document.getElementById("loginEmail").value.trim();
+      const pass = document.getElementById("loginPassword").value;
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+        showToast("✅ ইমেইল দিয়ে লগইন সফল হয়েছে");
+        closeModal("accountModal");
+      } catch (err) {
+        if (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential") {
+          try {
+            await auth.createUserWithEmailAndPassword(email, pass);
+            showToast("✅ নতুন অ্যাকাউন্ট তৈরি ও লগইন সম্পন্ন হয়েছে");
+            closeModal("accountModal");
+          } catch (createErr) {
+            showToast("লগইন/রেজিস্ট্রেশন সমস্যা: " + createErr.message);
+          }
+        } else {
+          showToast("লগইন সমস্যা: " + err.message);
+        }
+      }
+    }
+
+    async function logoutUser() {
+      if (!auth) return;
+      await auth.signOut();
+      showToast("লগআউট সম্পন্ন হয়েছে");
+      closeModal("accountModal");
+    }
+
+    async function openAccountModal() {
+      const body = document.getElementById("accountModalBody");
+      const user = auth ? auth.currentUser : null;
+
+      if (user && !user.isAnonymous) {
+        let extra = {};
+        try {
+          const snap = await db.collection("users").doc(user.uid).get();
+          if (snap.exists) extra = snap.data();
+        } catch (err) {}
+
+        const name = extra.name || user.displayName || "Amar Bazar সদস্য";
+        const avatar = extra.photoURL || user.photoURL || "";
+
+        body.innerHTML = `
+          <div style="display:flex; gap:12px; align-items:center; margin-bottom:14px;">
+            ${avatar
+              ? `<img src="${avatar}" style="width:58px;height:58px;border-radius:50%;object-fit:cover;">`
+              : `<div style="width:58px;height:58px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;font-size:24px;">👤</div>`
+            }
+            <div>
+              <div style="font-weight:700;font-size:16px;">${name}</div>
+              <div style="color:var(--muted);font-size:12px;">${user.email || ""}</div>
+              <div style="color:var(--muted);font-size:12px;">📍 ${extra.area || "এলাকা যুক্ত করা হয়নি"}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="closeModal('accountModal'); openEditProfile();">✏️ প্রোফাইল এডিট</button>
+            <button class="btn" onclick="closeModal('accountModal'); openPublicProfile('${user.uid}');">🌐 পাবলিক প্রোফাইল দেখুন</button>
+            <button class="btn btn-danger" onclick="logoutUser()">লগআউট</button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <p style="color:var(--muted);font-size:13px;margin-bottom:14px;">বিজ্ঞাপন পোস্ট ও প্রোফাইল পরিচালনা করতে Google বা ইমেইল দিয়ে লগইন করুন।</p>
+          <button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="loginWithGoogle()">G Continue with Google</button>
+          <form onsubmit="loginWithEmail(event)">
+            <div class="form-group">
+              <label>ইমেইল</label>
+              <input type="email" id="loginEmail" class="input" required placeholder="you@example.com" />
+            </div>
+            <div class="form-group">
+              <label>পাসওয়ার্ড</label>
+              <input type="password" id="loginPassword" class="input" required placeholder="কমপক্ষে ৬ অক্ষর" />
+            </div>
+            <button type="submit" class="btn" style="width:100%;">Log in / Sign up with Email</button>
+          </form>
+        `;
+      }
+      openModal("accountModal");
+    }
+
+    async function openEditProfile() {
+      const user = auth ? auth.currentUser : null;
+      if (!user || user.isAnonymous) {
+        showToast("আগে Google বা Email দিয়ে লগইন করুন");
+        openAccountModal();
+        return;
+      }
+
+      let extra = {};
+      try {
+        const snap = await db.collection("users").doc(user.uid).get();
+        if (snap.exists) extra = snap.data();
+      } catch (err) {}
+
+      document.getElementById("editDisplayName").value = extra.name || user.displayName || "";
+      document.getElementById("editUserLocation").value = extra.area || "";
+      document.getElementById("editUserPhone").value = extra.phone || "";
+      document.getElementById("editUserBio").value = extra.bio || "";
+      document.getElementById("currentPhotoURL").value = extra.photoURL || user.photoURL || "";
+      document.getElementById("editPhotoFile").value = "";
+
+      openModal("editProfileModal");
+    }
+
+    async function saveUserProfile(e) {
+      e.preventDefault();
+      const user = auth ? auth.currentUser : null;
+      if (!user || user.isAnonymous) return;
+
+      const btn = document.getElementById("saveProfileBtn");
+      btn.disabled = true;
+      btn.textContent = "সেভ হচ্ছে...";
+
+      try {
+        const name = document.getElementById("editDisplayName").value.trim();
+        const area = document.getElementById("editUserLocation").value.trim();
+        const phone = document.getElementById("editUserPhone").value.trim();
+        const bio = document.getElementById("editUserBio").value.trim();
+        let photoURL = document.getElementById("currentPhotoURL").value;
+
+        const file = document.getElementById("editPhotoFile").files[0];
+        if (file) {
+          photoURL = await compressAndUploadToImgBB(file, 450, 0.8);
+        }
+
+        await user.updateProfile({
+          displayName: name,
+          photoURL: photoURL || null
+        });
+
+        await db.collection("users").doc(user.uid).set({
+          uid: user.uid,
+          name,
+          email: user.email || "",
+          area,
+          phone,
+          bio,
+          photoURL: photoURL || "",
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        const shortName = name.split(" ")[0] || "প্রোফাইল";
+        document.getElementById("profileNavBtn").textContent = `👤 ${shortName}`;
+        closeModal("editProfileModal");
+        showToast("✅ প্রোফাইল আপডেট হয়েছে");
+      } catch (err) {
+        showToast("আপডেট ব্যর্থ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "সংরক্ষণ করুন";
+      }
+    }
+
+    async function openPublicProfile(userId, fallbackName = "Amar Bazar সদস্য") {
+      const body = document.getElementById("publicProfileBody");
+      body.innerHTML = "<p style='color:var(--muted);'>লোড হচ্ছে...</p>";
+      openModal("publicProfileModal");
+
+      try {
+        let profile = { name: fallbackName, area: "বাংলাদেশ", bio: "", phone: "", photoURL: "" };
+        if (userId && db) {
+          const doc = await db.collection("users").doc(userId).get();
+          if (doc.exists) profile = { ...profile, ...doc.data() };
+        }
+
+        const sellerAds = allAds.filter(a => a.userId === userId && a.status === "active");
+        const adsHtml = sellerAds.length
+          ? sellerAds.map(ad => `
+              <div style="display:flex;gap:10px;align-items:center;background:var(--card-2);border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px;">
+                <img src="${ad.imageUrl || ''}" style="width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--card);">
+                <div>
+                  <div style="font-weight:700;font-size:14px;">${ad.title}</div>
+                  <div style="color:#eab308;font-size:13px;">৳ ${Number(ad.price).toLocaleString()} • ${ad.area}</div>
+                </div>
+              </div>
+            `).join("")
+          : "<p style='color:var(--muted);font-size:13px;'>এই প্রোফাইলে বর্তমানে কোনো Active বিজ্ঞাপন নেই।</p>";
+
+        body.innerHTML = `
+          <div style="display:flex;gap:14px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+            ${profile.photoURL
+              ? `<img src="${profile.photoURL}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;">`
+              : `<div style="width:64px;height:64px;border-radius:50%;background:var(--card-2);display:flex;align-items:center;justify-content:center;font-size:24px;">👤</div>`
+            }
+            <div>
+              <div style="font-weight:700;font-size:17px;">${profile.name}</div>
+              <div style="color:var(--muted);font-size:13px;">📍 ${profile.area || "বাংলাদেশ"}</div>
+              ${profile.phone ? `<div style="color:#16a34a;font-size:12px;margin-top:2px;">📞 ${profile.phone}</div>` : ""}
+              ${profile.bio ? `<div style="color:var(--muted);font-size:12px;margin-top:4px;">${profile.bio}</div>` : ""}
+            </div>
+          </div>
+          <div class="safety-box">
+            <strong>🛡️ নিরাপদ লেনদেন সতর্কতা:</strong><br>
+            • পণ্য হাতে না পেয়ে অগ্রিম টাকা পাঠাবেন না।<br>
+            • ক্রেতা ও বিক্রেতার কোনো লেনদেনের দায়ভার <strong>Amar Bazar</strong> বা এডমিন বহন করে না।
+          </div>
+          <div style="font-weight:700;font-size:14px;margin:10px 0 8px;">চলমান বিজ্ঞাপন (${sellerAds.length}টি)</div>
+          ${adsHtml}
+        `;
+      } catch (err) {
+        body.innerHTML = "<p style='color:#ef4444;'>পাবলিক প্রোফাইল লোড করা যায়নি।</p>";
+      }
+    }
+
+    function openSellModal() {
+      if (!auth || !auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast("বিজ্ঞাপন দিতে আগে লগইন করুন");
+        openAccountModal();
+        return;
+      }
+      openModal("sellModal");
+    }
+
+    async function submitAd(e) {
+      e.preventDefault();
+      const user = auth ? auth.currentUser : null;
+      if (!user || user.isAnonymous) return;
+
+      const btn = document.getElementById("submitAdBtn");
+      btn.disabled = true;
+      btn.textContent = "আপলোড হচ্ছে...";
+
+      try {
+        let imageUrl = "";
+        const file = document.getElementById("adImageFile").files[0];
+        if (file) {
+          imageUrl = await compressAndUploadToImgBB(file);
+        }
+
+        let sellerName = user.displayName || user.email || "সদস্য";
+        const uDoc = await db.collection("users").doc(user.uid).get();
+        if (uDoc.exists && uDoc.data().name) sellerName = uDoc.data().name;
+
+        await db.collection("ads").add({
+          title: document.getElementById("adTitle").value.trim(),
+          price: Number(document.getElementById("adPrice").value),
+          category: document.getElementById("adCategory").value,
+          area: document.getElementById("adArea").value,
+          description: document.getElementById("adDesc").value.trim(),
+          imageUrl,
+          userId: user.uid,
+          sellerName,
+          status: "pending",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        e.target.reset();
+        closeModal("sellModal");
+        showToast("✅ বিজ্ঞাপন জমা হয়েছে (Pending অবস্থায় আছে)");
+      } catch (err) {
+        showToast("বিজ্ঞাপন পোস্ট ব্যর্থ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "বিজ্ঞাপন জমা দিন";
+      }
+    }
+
+    async function deleteMyAd(adId) {
+      if (!confirm("আপনি কি এই বিজ্ঞাপনটি ডিলিট করতে চান?")) return;
+      try {
+        await db.collection("ads").doc(adId).delete();
+        showToast("বিজ্ঞাপন ডিলিট করা হয়েছে");
+      } catch (err) {
+        showToast("ডিলিট করা যায়নি: " + err.message);
+      }
+    }
+
+    function listenAds() {
+      if (!db) return;
+      db.collection("ads").onSnapshot(
+        (snap) => {
+          allAds = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          allAds.sort((a, b) => {
+            const ta = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+            const tb = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+            return tb - ta;
+          });
+          renderAds();
+          renderMyAds();
+        },
+        (err) => {
+          console.error("Firestore read error:", err);
+          document.getElementById("activeAdsGrid").innerHTML =
+            `<p style='color:#ef4444;'>ডাটা লোড সমস্যা: ${err.message}</p>`;
+        }
+      );
+    }
+
+    function renderAds() {
+      const areaVal = document.getElementById("areaFilter").value;
+      const qVal = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const activeList = allAds.filter(ad => {
+        if (ad.status !== "active") return false;
+        if (selectedCategory && ad.category !== selectedCategory) return false;
+        if (areaVal && ad.area !== areaVal) return false;
+        if (qVal && !(`${ad.title} ${ad.description || ""} ${ad.category}`).toLowerCase().includes(qVal)) return false;
+        return true;
+      });
+
+      document.getElementById("activeAdsCount").textContent = `${activeList.length}টি`;
+      const grid = document.getElementById("activeAdsGrid");
+
+      if (!activeList.length) {
+        grid.innerHTML = "<p style='color:var(--muted);'>কোনো সক্রিয় বিজ্ঞাপন পাওয়া যায়নি।</p>";
+        return;
+      }
+
+      grid.innerHTML = activeList.map(ad => `
+        <div class="ad-card">
+          <img class="ad-img" src="${ad.imageUrl || 'https://via.placeholder.com/400x200?text=Amar+Bazar'}" alt="${ad.title}">
+          <div class="ad-body">
+            <div class="ad-price">৳ ${Number(ad.price || 0).toLocaleString()}</div>
+            <div style="font-weight:700;">${ad.title}</div>
+            <div class="ad-meta">📍 ${ad.area} • ${ad.category}</div>
+            <div class="ad-meta">
+              বিক্রেতা: <span class="seller-link" onclick="openPublicProfile('${ad.userId || ''}', '${(ad.sellerName || 'সদস্য').replace(/'/g, "\\'")}')">${ad.sellerName || 'সদস্য'}</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderMyAds() {
+      const grid = document.getElementById("myAdsGrid");
+      const user = auth ? auth.currentUser : null;
+      if (!user || user.isAnonymous) {
+        grid.innerHTML = "<p style='color:var(--muted);'>নিজের বিজ্ঞাপন দেখতে লগইন করুন।</p>";
+        return;
+      }
+
+      const mine = allAds.filter(a => a.userId === user.uid);
+      if (!mine.length) {
+        grid.innerHTML = "<p style='color:var(--muted);'>আপনার কোনো বিজ্ঞাপন নেই।</p>";
+        return;
+      }
+
+      grid.innerHTML = mine.map(ad => {
+        const isActive = ad.status === "active";
+        return `
+          <div class="ad-card">
+            <img class="ad-img" src="${ad.imageUrl || 'https://via.placeholder.com/400x200?text=Amar+Bazar'}" alt="${ad.title}">
+            <div class="ad-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="ad-price">৳ ${Number(ad.price || 0).toLocaleString()}</span>
+                <span class="badge ${isActive ? 'badge-active' : 'badge-pending'}">${isActive ? 'Active' : 'Pending'}</span>
+              </div>
+              <div style="font-weight:700;">${ad.title}</div>
+              <div class="ad-meta">📍 ${ad.area} • ${ad.category}</div>
+              <div style="margin-top:6px;">
+                <button class="btn btn-danger btn-sm" onclick="deleteMyAd('${ad.id}')">ডিলিট</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function bootApp() {
+      applyTheme(localStorage.getItem("amarBazarTheme") || "dark");
+      initCategories();
+      if (initFirebaseServices()) {
+        setupAuthListener();
+        listenAds();
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bootApp);
+    } else {
+      bootApp();
+    }
+  </script>
+</body>
+</html>
